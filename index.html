@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pintar Berhitung — Versi Web</title>
+  <style>
+    :root {
+      --sky: #29B6F6;
+      --sky-dark: #0288D1;
+      --yellow: #FFD166;
+      --yellow-dark: #F59E0B;
+      --green: #2ECC71;
+      --green-dark: #1B9E53;
+      --orange: #FF8C42;
+      --orange-dark: #E0661A;
+      --pink: #FF5CA8;
+      --pink-dark: #D93684;
+      --purple: #8B5CF6;
+      --purple-dark: #6D28D9;
+      --teal: #14B8A6;
+      --teal-dark: #0F766E;
+      --cream: #FFFCF2;
+      --navy: #1E293B;
+      --muted: #64748B;
+      --correct: #22C55E;
+      --wrong: #EF4444;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Fredoka", "Nunito", "Comic Sans MS", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #E0F7FA 0%, var(--cream) 55%, #FFF8E1 100%);
+      color: var(--navy);
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Top Bar */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .header-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      transition: transform 0.14s ease;
+    }
+    .icon-btn:hover { transform: scale(1.06); }
+    .icon-btn:active { transform: scale(0.94); }
+
+    .star-pill {
+      background: rgba(255, 209, 102, 0.28);
+      border: 2px solid var(--yellow-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 18px;
+    }
+
+    /* Tactile 3D Button */
+    .btn-3d {
+      border: none;
+      border-radius: 22px;
+      padding: 14px 22px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+      text-align: center;
+    }
+    .btn-3d:hover { transform: translateY(-2px); }
+    .btn-3d:active { transform: translateY(3px); }
+    .btn-3d:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+    .btn-green { background: var(--green); box-shadow: 0 5px 0 var(--green-dark); }
+    .btn-blue { background: var(--sky); box-shadow: 0 5px 0 var(--sky-dark); }
+    .btn-orange { background: var(--orange); box-shadow: 0 5px 0 var(--orange-dark); }
+    .btn-pink { background: var(--pink); box-shadow: 0 5px 0 var(--pink-dark); }
+    .btn-purple { background: var(--purple); box-shadow: 0 5px 0 var(--purple-dark); }
+    .btn-yellow { background: var(--yellow); color: var(--navy); box-shadow: 0 5px 0 var(--yellow-dark); }
+    .btn-white { background: #fff; color: var(--navy); box-shadow: 0 4px 0 #CBD5E1; border: 2px solid #E2E8F0; }
+
+    .card {
+      background: #fff;
+      border-radius: 26px;
+      padding: 18px;
+      border: 2.5px solid #E2E8F0;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Welcome Screen */
+    .welcome-screen {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #67E8F9 0%, #BAE6FD 55%, #86EFAC 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+    .welcome-main {
+      flex: 1;
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      padding: 16px 0;
+    }
+    .mascot-halo {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(2, 136, 209, 0.22);
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(-6px); }
+      50% { transform: translateY(8px); }
+    }
+    .welcome-content {
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      text-align: center;
+    }
+    .logo-banner {
+      background: var(--yellow);
+      border: 4px solid #fff;
+      border-radius: 28px;
+      padding: 14px 26px;
+      font-size: 2rem;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .op-chips {
+      display: flex;
+      gap: 10px;
+    }
+    .op-chip {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+
+    /* Home Grid */
+    .mascot-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border: 2.5px solid var(--yellow);
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 760px) {
+      .menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .menu-card {
+      border-radius: 24px;
+      padding: 16px 12px;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 142px;
+      text-align: center;
+      font-family: inherit;
+      transition: transform 0.14s ease;
+    }
+    .menu-card:hover { transform: translateY(-3px) scale(1.02); }
+    .menu-card:active { transform: translateY(3px); }
+    .menu-badge {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.26);
+      border: 2px solid rgba(255,255,255,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.65rem;
+      font-weight: 900;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 760px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .visual-stage {
+      background: #F8FAFC;
+      border-radius: 20px;
+      padding: 14px;
+      border: 2px dashed #CBD5E1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      align-items: center;
+      min-height: 96px;
+    }
+    .item-chip {
+      font-size: 1.75rem;
+      line-height: 1;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .item-crossed {
+      opacity: 0.28;
+      text-decoration: line-through;
+      transform: scale(0.85);
+    }
+
+    /* Balloon playfield */
+    .balloon-sky {
+      position: relative;
+      height: 360px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #BAE6FD 0%, #E0F2FE 65%, #ECFDF5 100%);
+      overflow: hidden;
+      border: 2.5px solid var(--sky);
+    }
+    .balloon {
+      position: absolute;
+      width: 76px;
+      height: 92px;
+      border-radius: 50% 50% 48% 48%;
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 3px solid rgba(255,255,255,0.7);
+      box-shadow: inset -6px -8px 0 rgba(0,0,0,0.12);
+      user-select: none;
+    }
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -22px;
+      width: 2px;
+      height: 22px;
+      background: #64748B;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      transition: width 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    // ---------- Cheerful Web Audio Synthesizer ----------
+    const Sound = {
+      ctx: null,
+      musicOn: true,
+      sfxOn: true,
+      timer: null,
+      step: 0,
+      melody: [523.25, 659.25, 783.99, 659.25, 880, 783.99, 659.25, 0, 587.33, 659.25, 698.46, 587.33, 659.25, 523.25, 587.33, 0],
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") this.ctx.resume();
+      },
+      tone(freq, dur, vol = 0.08, type = "sine") {
+        if (!freq) return;
+        this.ensureCtx();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start();
+        osc.stop(this.ctx.currentTime + dur);
+      },
+      startMusic() {
+        if (!this.musicOn || this.timer) return;
+        this.timer = setInterval(() => {
+          if (!this.musicOn) return;
+          const freq = this.melody[this.step % this.melody.length];
+          this.step++;
+          if (freq) this.tone(freq, 0.22, 0.035, "triangle");
+        }, 280);
+      },
+      stopMusic() {
+        clearInterval(this.timer);
+        this.timer = null;
+      },
+      toggleMusic() {
+        this.musicOn = !this.musicOn;
+        if (this.musicOn) this.startMusic();
+        else this.stopMusic();
+        this.tap();
+        render();
+      },
+      toggleSfx() {
+        this.sfxOn = !this.sfxOn;
+        if (this.sfxOn) this.tap();
+        render();
+      },
+      tap() { if (this.sfxOn) this.tone(740, 0.07, 0.09); },
+      correct() {
+        if (!this.sfxOn) return;
+        [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.12, 0.11, "triangle"), i * 75));
+      },
+      wrong() {
+        if (!this.sfxOn) return;
+        this.tone(330, 0.14, 0.09);
+        setTimeout(() => this.tone(250, 0.18, 0.09), 110);
+      }
+    };
+
+    // ---------- LocalStorage Persistence ----------
+    const STORAGE_KEY = "pintar_berhitung_web_v1";
+    function loadStats() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+          stars: 0, points: 0, sessions: 0, bestBalloon: 0, bestMatch: 0,
+          addOk: 0, subOk: 0, mulOk: 0, divOk: 0, history: []
+        };
+      } catch {
+        return { stars: 0, points: 0, sessions: 0, bestBalloon: 0, bestMatch: 0, addOk: 0, subOk: 0, mulOk: 0, divOk: 0, history: [] };
+      }
+    }
+    function saveStats(s) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    }
+
+    // ---------- Domain Data ----------
+    const OPS = {
+      ADD: { key: "ADD", symbol: "+", title: "Penjumlahan (+)", color: "var(--green)", btn: "btn-green", desc: "Menggabungkan dua kelompok benda." },
+      SUB: { key: "SUB", symbol: "-", title: "Pengurangan (-)", color: "var(--orange)", btn: "btn-orange", desc: "Mengambil sebagian benda & hitung sisanya." },
+      MUL: { key: "MUL", symbol: "×", title: "Perkalian (×)", color: "var(--sky)", btn: "btn-blue", desc: "Penjumlahan berulang kelompok benda." },
+      DIV: { key: "DIV", symbol: "÷", title: "Pembagian (÷)", color: "var(--pink)", btn: "btn-pink", desc: "Membagi benda sama rata ke teman." }
+    };
+
+    const DIFFS = {
+      EASY: { key: "EASY", label: "Mudah", desc: "Angka sederhana 1–20 dengan gambar benda nyata." },
+      MEDIUM: { key: "MEDIUM", label: "Sedang", desc: "Angka puluhan–ratusan, teknik menyimpan & meminjam." },
+      HARD: { key: "HARD", label: "Sulit", desc: "Angka besar, soal cerita & kombinasi operasi hitung." }
+    };
+
+    const EXAMPLES = {
+      ADD: {
+        EASY: [{ a: 1, b: 2, r: 3, expr: "1 + 2 = 3", icon: "🍎", steps: ["Ada 1 apel merah.", "Ditambah 2 apel lagi.", "Totalnya 3 apel!"] },
+               { a: 5, b: 3, r: 8, expr: "5 + 3 = 8", icon: "🍬", steps: ["Kotak kiri ada 5 permen.", "Kotak kanan ada 3 permen.", "Digabung menjadi 8 permen!"] }],
+        MEDIUM: [{ a: 12, b: 8, r: 20, expr: "12 + 8 = 20", icon: "⚽", steps: ["Satuan: 2 + 8 = 10 (tulis 0, simpan 1).", "Puluhan: 1 + 1 simpanan = 2.", "Hasil: 20!"] },
+                 { a: 25, b: 15, r: 40, expr: "25 + 15 = 40", icon: "⭐", steps: ["Satuan: 5 + 5 = 10 (simpan 1).", "Puluhan: 2 + 1 + 1 = 4.", "Hasil: 40!"] }],
+        HARD: [{ a: 125, b: 25, r: 150, expr: "125 + 25 = 150", icon: "📚", steps: ["Satuan 5+5=10 (simpan 1).", "Puluhan 2+2+1=5.", "Ratusan 1 → 150!"] }]
+      },
+      SUB: {
+        EASY: [{ a: 5, b: 2, r: 3, expr: "5 - 2 = 3", icon: "🍎", steps: ["Mula-mula ada 5 apel.", "2 apel dimakan Kiko.", "Tersisa 3 apel!"] },
+               { a: 10, b: 4, r: 6, expr: "10 - 4 = 6", icon: "⚽", steps: ["Ada 10 bola warna-warni.", "4 bola masuk keranjang.", "Sisa 6 bola!"] }],
+        MEDIUM: [{ a: 20, b: 8, r: 12, expr: "20 - 8 = 12", icon: "🍬", steps: ["0 pinjam 1 puluhan jadi 10.", "10 - 8 = 2 satuan.", "Puluhan tinggal 1 → 12!"] },
+                 { a: 45, b: 15, r: 30, expr: "45 - 15 = 30", icon: "📚", steps: ["Satuan: 5 - 5 = 0.", "Puluhan: 4 - 1 = 3.", "Hasil: 30!"] }],
+        HARD: [{ a: 150, b: 50, r: 100, expr: "150 - 50 = 100", icon: "⭐", steps: ["Satuan 0-0=0, Puluhan 5-5=0.", "Ratusan 1 → 100!"] }]
+      },
+      MUL: {
+        EASY: [{ a: 2, b: 2, r: 4, expr: "2 × 2 = 4", icon: "🍎", steps: ["2 kelompok berisi 2 apel.", "Penjumlahan berulang: 2 + 2.", "Total 4 apel!"] },
+               { a: 3, b: 3, r: 9, expr: "3 × 3 = 9", icon: "⭐", steps: ["3 kelompok berisi 3 bintang.", "3 + 3 + 3 = 9!"] }],
+        MEDIUM: [{ a: 4, b: 5, r: 20, expr: "4 × 5 = 20", icon: "🍬", steps: ["4 kantong isi 5 permen.", "5 + 5 + 5 + 5 = 20!"] },
+                 { a: 6, b: 7, r: 42, expr: "6 × 7 = 42", icon: "⚽", steps: ["6 kelompok isi 7 bola.", "5×7 = 35, tambah 7 = 42!"] }],
+        HARD: [{ a: 8, b: 9, r: 72, expr: "8 × 9 = 72", icon: "⭐", steps: ["Ingat 8 × 10 = 80.", "Kurangi 8: 80 - 8 = 72!"] }]
+      },
+      DIV: {
+        EASY: [{ a: 6, b: 2, r: 3, expr: "6 ÷ 2 = 3", icon: "🍬", steps: ["6 permen dibagi ke 2 anak.", "Setiap anak mendapat 3 permen!"] },
+               { a: 10, b: 2, r: 5, expr: "10 ÷ 2 = 5", icon: "🍎", steps: ["10 apel dibagi 2 anak.", "Masing-masing dapat 5 apel!"] }],
+        MEDIUM: [{ a: 12, b: 3, r: 4, expr: "12 ÷ 3 = 4", icon: "⚽", steps: ["12 bola untuk 3 anak.", "3 × 4 = 12 → tiap anak 4 bola!"] },
+                 { a: 20, b: 5, r: 4, expr: "20 ÷ 5 = 4", icon: "🍬", steps: ["20 permen dibagi 5 anak.", "5 × 4 = 20 → tiap anak 4!"] }],
+        HARD: [{ a: 30, b: 6, r: 5, expr: "30 ÷ 6 = 5", icon: "⭐", steps: ["30 bintang untuk 6 teman.", "6 × 5 = 30 → tiap teman 5!"] }]
+      }
+    };
+
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function makeOptions(ans) {
+      const s = new Set([ans]);
+      const offs = [-4, -3, -2, -1, 1, 2, 3, 4, 5, -5, 10, -10].sort(() => Math.random() - 0.5);
+      for (const o of offs) {
+        if (s.size >= 4) break;
+        if (ans + o >= 0 && ans + o !== ans) s.add(ans + o);
+      }
+      let k = 1;
+      while (s.size < 4) { s.add(ans + k); k++; }
+      return [...s].sort(() => Math.random() - 0.5);
+    }
+
+    function genQuestion(opKey, diffKey) {
+      let q = "", ans = 0, story = "", exp = "", pts = 10, left = null, right = null;
+      if (opKey === "ADD") {
+        if (diffKey === "EASY") {
+          const a = rand(1, 9), b = rand(1, 10); ans = a + b; q = `${a} + ${b} = ?`;
+          left = a; right = b; exp = `Gabungkan ${a} dan ${b} benda menjadi ${ans}!`;
+        } else if (diffKey === "MEDIUM") {
+          const a = rand(14, 80), b = rand(12, 60); ans = a + b; q = `${a} + ${b} = ?`; pts = 15;
+          exp = `Jumlahkan satuan lalu puluhannya: ${a} + ${b} = ${ans}.`;
+        } else {
+          const a = rand(25, 70), b = rand(15, 40), c = rand(5, 18); ans = a + b - c;
+          q = `${a} + ${b} - ${c} = ?`; pts = 20;
+          story = `Ani punya ${a} kelereng, ditambah ${b}, lalu diberikan ${c} ke adiknya. Berapa sisa kelereng Ani?`;
+          exp = `${a} + ${b} = ${a + b}, lalu dikurangi ${c} = ${ans}!`;
+        }
+      } else if (opKey === "SUB") {
+        if (diffKey === "EASY") {
+          const b = rand(1, 8), a = rand(b + 1, 16); ans = a - b; q = `${a} - ${b} = ?`;
+          left = a; right = b; exp = `Dari ${a} diambil ${b}, tersisa ${ans}!`;
+        } else if (diffKey === "MEDIUM") {
+          const b = rand(12, 45), a = rand(b + 10, 95); ans = a - b; q = `${a} - ${b} = ?`; pts = 15;
+          exp = `Kurangi satuan (pinjam jika perlu), lalu puluhannya: ${a} - ${b} = ${ans}.`;
+        } else {
+          const a = rand(85, 150), b = rand(20, 45), c = rand(8, 25); ans = a - b + c;
+          q = `${a} - ${b} + ${c} = ?`; pts = 20;
+          story = `Budi punya ${a} stiker, ditempel ${b} buah, lalu membeli ${c} stiker lagi. Berapa stiker Budi sekarang?`;
+          exp = `${a} - ${b} = ${a - b}, lalu ditambah ${c} = ${ans}!`;
+        }
+      } else if (opKey === "MUL") {
+        if (diffKey === "EASY") {
+          const a = rand(2, 4), b = rand(2, 4); ans = a * b; q = `${a} × ${b} = ?`;
+          left = a; right = b; exp = `${a} kelompok berisi ${b} = ${ans}!`;
+        } else if (diffKey === "MEDIUM") {
+          const a = rand(3, 7), b = rand(4, 7); ans = a * b; q = `${a} × ${b} = ?`; pts = 15;
+          exp = `${b} dijumlahkan ${a} kali = ${ans}!`;
+        } else {
+          const a = rand(4, 8), b = rand(5, 9), c = rand(3, 12); ans = a * b + c;
+          q = `${a} × ${b} + ${c} = ?`; pts = 20;
+          story = `Siti membeli ${a} kotak pensil isi ${b}, ditambah ${c} pensil di rumah. Berapa totalnya?`;
+          exp = `Perkalian dulu: ${a} × ${b} = ${a * b}, lalu + ${c} = ${ans}!`;
+        }
+      } else {
+        if (diffKey === "EASY") {
+          const d = rand(2, 3), r = rand(2, 5), t = d * r; ans = r; q = `${t} ÷ ${d} = ?`;
+          left = t; right = d; exp = `${t} dibagi rata ke ${d} anak = ${r}!`;
+        } else if (diffKey === "MEDIUM") {
+          const d = rand(3, 6), r = rand(3, 7), t = d * r; ans = r; q = `${t} ÷ ${d} = ?`; pts = 15;
+          exp = `Karena ${d} × ${r} = ${t}, maka ${t} ÷ ${d} = ${r}!`;
+        } else {
+          const d = rand(4, 8), r = rand(4, 8), t = d * r, ex = rand(2, 9); ans = r + ex;
+          q = `${t} ÷ ${d} + ${ex} = ?`; pts = 20;
+          story = `${t} buku dibagi rata ke ${d} kelompok, lalu tiap kelompok ditambah ${ex} buku. Berapa buku per kelompok?`;
+          exp = `${t} ÷ ${d} = ${r}, lalu ${r} + ${ex} = ${ans}!`;
+        }
+      }
+      return { opKey, diffKey, q, ans, story, exp, pts, left, right, options: makeOptions(ans) };
+    }
+
+    // ---------- App State ----------
+    const state = {
+      screen: "WELCOME", // WELCOME, HOME, HUB, LEARN, PRACTICE, GAMES, ACHIEVEMENTS
+      greetingIdx: 0,
+      learnOp: "ADD",
+      learnDiff: "EASY",
+      learnExIdx: 0,
+      lessonAnimPlayed: false,
+      practice: null,
+      game: null,
+      stats: loadStats()
+    };
+
+    function owlSvg(size = 120) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" aria-label="Maskot Kiko">
+          <circle cx="60" cy="64" r="40" fill="#FF9F1C"/>
+          <ellipse cx="60" cy="72" rx="26" ry="28" fill="#FFF3B0"/>
+          <polygon points="30,36 42,20 48,38" fill="#E07A00"/>
+          <polygon points="90,36 78,20 72,38" fill="#E07A00"/>
+          <circle cx="44" cy="52" r="14" fill="#FFFFFF" stroke="#E0661A" stroke-width="4"/>
+          <circle cx="76" cy="52" r="14" fill="#FFFFFF" stroke="#E0661A" stroke-width="4"/>
+          <line x1="58" y1="52" x2="62" y2="52" stroke="#E0661A" stroke-width="4"/>
+          <circle cx="46" cy="52" r="6" fill="#1E293B"/>
+          <circle cx="74" cy="52" r="6" fill="#1E293B"/>
+          <circle cx="48" cy="50" r="2" fill="#FFFFFF"/>
+          <circle cx="76" cy="50" r="2" fill="#FFFFFF"/>
+          <polygon points="54,60 66,60 60,70" fill="#F59E0B"/>
+          <path d="M24 68 Q10 56 18 44 Q28 54 28 66 Z" fill="#E07A00"/>
+          <path d="M96 68 Q110 56 102 44 Q92 54 92 66 Z" fill="#E07A00"/>
+          <path d="M35 88 Q60 98 85 88 L82 96 Q60 105 38 96 Z" fill="#FF5CA8"/>
+        </svg>`;
+    }
+
+    function headerHtml(title, backAction) {
+      return `
+        <header class="header">
+          <div class="header-left">
+            ${backAction ? `<button class="icon-btn" style="background:rgba(41,182,246,0.16);color:var(--sky-dark);" onclick="${backAction}" title="Kembali">←</button>` : ""}
+            <h1 class="header-title">${title}</h1>
+          </div>
+          <div class="header-right">
+            <div class="star-pill">⭐ ${state.stats.stars}</div>
+            <button class="icon-btn" style="background:${Sound.musicOn ? "rgba(46,204,113,0.16)" : "#F1F5F9"}" onclick="Sound.toggleMusic()" title="Musik">${Sound.musicOn ? "🎵" : "🔇"}</button>
+            <button class="icon-btn" style="background:${Sound.sfxOn ? "rgba(41,182,246,0.16)" : "#F1F5F9"}" onclick="Sound.toggleSfx()" title="Efek Suara">${Sound.sfxOn ? "🔊" : "🔈"}</button>
+          </div>
+        </header>`;
+    }
+
+    function startPractice(opKey, diffKey) {
+      const qs = [];
+      const ops = opKey === "MIX" ? ["ADD", "SUB", "MUL", "DIV"] : [opKey];
+      for (let i = 0; i < 8; i++) qs.push(genQuestion(ops[i % ops.length], diffKey));
+      state.practice = { setup: false, opKey, diffKey, qs, idx: 0, chosen: null, ok: null, failedOnce: false, score: 0, correct: 0, done: false };
+      state.screen = "PRACTICE";
+      render();
+    }
+
+    function openPracticeSetup() {
+      state.practice = { setup: true, opKey: "ADD", diffKey: "EASY" };
+      state.screen = "PRACTICE";
+      render();
+    }
+
+    function submitPractice(val) {
+      const p = state.practice;
+      if (!p || p.done || (p.ok === true)) return;
+      const cur = p.qs[p.idx];
+      p.chosen = val;
+      if (val === cur.ans) {
+        Sound.correct();
+        p.ok = true;
+        p.correct++;
+        p.score += p.failedOnce ? Math.max(5, Math.floor(cur.pts / 2)) : cur.pts;
+        if (cur.opKey === "ADD") state.stats.addOk++;
+        if (cur.opKey === "SUB") state.stats.subOk++;
+        if (cur.opKey === "MUL") state.stats.mulOk++;
+        if (cur.opKey === "DIV") state.stats.divOk++;
+      } else {
+        Sound.wrong();
+        p.ok = false;
+        p.failedOnce = true;
+      }
+      render();
+    }
+
+    function nextPractice() {
+      Sound.tap();
+      const p = state.practice;
+      if (p.idx + 1 >= p.qs.length) {
+        p.done = true;
+        const ratio = p.correct / p.qs.length;
+        const stars = ratio >= 0.85 ? 3 : ratio >= 0.5 ? 2 : p.correct > 0 ? 1 : 0;
+        p.stars = stars;
+        state.stats.stars += stars;
+        state.stats.points += p.score;
+        state.stats.sessions++;
+        state.stats.history.unshift({
+          mode: "LATIHAN",
+          label: `${p.opKey === "MIX" ? "Campuran" : OPS[p.opKey].title} (${DIFFS[p.diffKey].label})`,
+          score: p.score,
+          stars
+        });
+        state.stats.history = state.stats.history.slice(0, 15);
+        saveStats(state.stats);
+        Sound.correct();
+      } else {
+        p.idx++;
+        p.chosen = null;
+        p.ok = null;
+        p.failedOnce = false;
+      }
+      render();
+    }
+
+    // ---------- Balloon & Match Games ----------
+    let balloonLoop = null;
+    function stopBalloonLoop() {
+      if (balloonLoop) { clearInterval(balloonLoop); balloonLoop = null; }
+    }
+
+    function startBalloonGame(diffKey) {
+      stopBalloonLoop();
+      const q = genQuestion(["ADD", "SUB", "MUL", "DIV"][rand(0, 3)], diffKey);
+      const colors = ["#FF5CA8", "#29B6F6", "#2ECC71", "#FF8C42", "#8B5CF6"];
+      const xs = [10, 32, 56, 78].sort(() => Math.random() - 0.5);
+      state.game = {
+        mode: "BALLOON",
+        diffKey,
+        time: 40,
+        lives: 3,
+        score: 0,
+        correct: 0,
+        q,
+        feedback: "Ketuk balon dengan jawaban yang benar!",
+        over: false,
+        balloons: q.options.map((v, i) => ({ v, x: xs[i], y: 78 + i * 7, color: colors[i] }))
+      };
+      state.screen = "GAMES";
+      render();
+      balloonLoop = setInterval(() => {
+        if (state.screen !== "GAMES" || !state.game || state.game.mode !== "BALLOON" || state.game.over) {
+          stopBalloonLoop();
+          return;
+        }
+        state.game.tick = (state.game.tick || 0) + 1;
+        state.game.balloons.forEach(b => {
+          b.y -= 0.7;
+          if (b.y < -25) b.y = 95;
+        });
+        if (state.game.tick % 20 === 0) {
+          state.game.time--;
+          if (state.game.time <= 0) finishBalloonGame();
+        }
+        updateBalloonDom();
+      }, 50);
+    }
+
+    function finishBalloonGame() {
+      stopBalloonLoop();
+      const g = state.game;
+      g.over = true;
+      const stars = g.score >= 80 ? 3 : g.score >= 40 ? 2 : g.score > 0 ? 1 : 0;
+      g.stars = stars;
+      state.stats.stars += stars;
+      state.stats.points += g.score;
+      state.stats.sessions++;
+      state.stats.bestBalloon = Math.max(state.stats.bestBalloon, g.score);
+      state.stats.history.unshift({ mode: "BALON", label: `Tangkap Balon (${DIFFS[g.diffKey].label})`, score: g.score, stars });
+      state.stats.history = state.stats.history.slice(0, 15);
+      saveStats(state.stats);
+      Sound.correct();
+      render();
+    }
+
+    function updateBalloonDom() {
+      const sky = document.getElementById("balloon-sky");
+      const timeEl = document.getElementById("balloon-time");
+      if (timeEl && state.game) timeEl.textContent = `${state.game.time}d`;
+      if (!sky || !state.game) return;
+      state.game.balloons.forEach((b, i) => {
+        const el = document.getElementById(`bal-${i}`);
+        if (el) {
+          el.style.left = b.x + "%";
+          el.style.top = b.y + "%";
+        }
+      });
+    }
+
+    function popBalloon(idx) {
+      const g = state.game;
+      if (!g || g.over) return;
+      const b = g.balloons[idx];
+      if (!b) return;
+      if (b.v === g.q.ans) {
+        Sound.correct();
+        g.score += 15;
+        g.correct++;
+        g.feedback = "Hebat! +15 poin!";
+        g.q = genQuestion(["ADD", "SUB", "MUL", "DIV"][rand(0, 3)], g.diffKey);
+        const colors = ["#FF5CA8", "#29B6F6", "#2ECC71", "#FF8C42", "#8B5CF6"];
+        const xs = [10, 32, 56, 78].sort(() => Math.random() - 0.5);
+        g.balloons = g.q.options.map((v, i) => ({ v, x: xs[i], y: 78 + i * 7, color: colors[i] }));
+      } else {
+        Sound.wrong();
+        g.lives--;
+        g.feedback = "Ups! Cari balon jawaban yang benar ya!";
+        g.balloons.splice(idx, 1);
+        if (g.lives <= 0) { finishBalloonGame(); return; }
+      }
+      render();
+    }
+
+    function startMatchGame(diffKey) {
+      stopBalloonLoop();
+      const pairs = makePairs(diffKey);
+      state.game = {
+        mode: "MATCH",
+        diffKey,
+        round: 1,
+        score: 0,
+        correct: 0,
+        pairs,
+        shuffledAns: pairs.map(p => ({ id: p.id, ans: p.ans })).sort(() => Math.random() - 0.5),
+        matched: [],
+        selExpr: null,
+        selAns: null,
+        status: "Pilih kartu soal di kiri, lalu jawaban di kanan!",
+        over: false
+      };
+      state.screen = "GAMES";
+      render();
+    }
+
+    function makePairs(diffKey) {
+      const res = [], used = new Set(), ops = ["ADD", "SUB", "MUL", "DIV"];
+      let tries = 0;
+      while (res.length < 4 && tries < 60) {
+        tries++;
+        const q = genQuestion(ops[tries % 4], diffKey);
+        if (!used.has(q.ans)) {
+          used.add(q.ans);
+          res.push({ id: res.length + 1, expr: q.q.replace(" = ?", ""), ans: q.ans });
+        }
+      }
+      return res;
+    }
+
+    function pickMatch(type, id) {
+      const g = state.game;
+      if (g.matched.includes(id)) return;
+      Sound.tap();
+      if (type === "expr") g.selExpr = id;
+      else g.selAns = id;
+      if (g.selExpr !== null && g.selAns !== null) {
+        const ex = g.pairs.find(p => p.id === g.selExpr);
+        const an = g.shuffledAns.find(a => a.id === g.selAns);
+        if (ex && an && ex.ans === an.ans) {
+          Sound.correct();
+          g.matched.push(ex.id);
+          g.score += 20;
+          g.correct++;
+          g.status = `Cocok! ${ex.expr} = ${ex.ans}`;
+          g.selExpr = null; g.selAns = null;
+          if (g.matched.length === g.pairs.length) {
+            if (g.round >= 3) {
+              g.over = true;
+              const stars = g.score >= 80 ? 3 : g.score >= 40 ? 2 : 1;
+              g.stars = stars;
+              state.stats.stars += stars;
+              state.stats.points += g.score;
+              state.stats.sessions++;
+              state.stats.bestMatch = Math.max(state.stats.bestMatch, g.score);
+              state.stats.history.unshift({ mode: "PASANGAN", label: `Pasangkan Kartu (${DIFFS[g.diffKey].label})`, score: g.score, stars });
+              state.stats.history = state.stats.history.slice(0, 15);
+              saveStats(state.stats);
+            } else {
+              g.round++;
+              g.pairs = makePairs(g.diffKey);
+              g.shuffledAns = g.pairs.map(p => ({ id: p.id, ans: p.ans })).sort(() => Math.random() - 0.5);
+              g.matched = [];
+            }
+          }
+        } else {
+          Sound.wrong();
+          g.status = "Belum cocok! Coba hitung lagi pelan-pelan ya.";
+          g.selExpr = null; g.selAns = null;
+        }
+      }
+      render();
+    }
+
+    // ---------- Screen Renderers ----------
+    function render() {
+      const root = document.getElementById("app");
+      if (state.screen === "WELCOME") {
+        root.innerHTML = `
+          <div class="welcome-screen">
+            <div style="display:flex;justify-content:flex-end;">
+              <button class="icon-btn" style="background:rgba(255,255,255,0.92)" onclick="Sound.toggleMusic()" title="Musik">${Sound.musicOn ? "🎵" : "🔇"}</button>
+            </div>
+            <div class="welcome-main">
+              <div class="mascot-halo">${owlSvg(155)}</div>
+              <div class="welcome-content">
+                <div class="op-chips">
+                  <span class="op-chip" style="background:var(--green)">+</span>
+                  <span class="op-chip" style="background:var(--orange)">-</span>
+                  <span class="op-chip" style="background:var(--sky)">×</span>
+                  <span class="op-chip" style="background:var(--pink)">÷</span>
+                </div>
+                <div class="logo-banner">⭐ PINTAR BERHITUNG ⭐</div>
+                <div class="card" style="border-color:var(--sky);font-size:1.2rem;font-weight:800;">
+                  Yuk, Belajar Matematika Sambil Bermain!
+                </div>
+                <button class="btn-3d btn-green" style="width:100%;font-size:1.3rem;padding:18px;" onclick="Sound.startMusic();Sound.tap();state.screen='HOME';render();">
+                  ▶ MULAI BELAJAR
+                </button>
+              </div>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "HOME") {
+        const greetings = [
+          "Halo! Ayo kita belajar berhitung!",
+          "Pilih pelajaran atau permainan favoritmu ya!",
+          "Setiap jawaban benar memberimu bintang!",
+          "Pelan-pelan saja, berhitung itu seru!"
+        ];
+        const menus = [
+          { title: "Belajar Matematika", sub: "Semua materi Mudah–Sulit", badge: "📖", bg: "var(--purple)", sh: "var(--purple-dark)", action: "state.screen='HUB';Sound.tap();render()" },
+          { title: "Penjumlahan (+)", sub: "Menggabungkan benda", badge: "+", bg: "var(--green)", sh: "var(--green-dark)", action: "state.learnOp='ADD';state.learnExIdx=0;state.lessonAnimPlayed=false;state.screen='LEARN';Sound.tap();render()" },
+          { title: "Pengurangan (-)", sub: "Menghitung sisa benda", badge: "-", bg: "var(--orange)", sh: "var(--orange-dark)", action: "state.learnOp='SUB';state.learnExIdx=0;state.lessonAnimPlayed=false;state.screen='LEARN';Sound.tap();render()" },
+          { title: "Perkalian (×)", sub: "Penjumlahan berulang", badge: "×", bg: "var(--sky)", sh: "var(--sky-dark)", action: "state.learnOp='MUL';state.learnExIdx=0;state.lessonAnimPlayed=false;state.screen='LEARN';Sound.tap();render()" },
+          { title: "Pembagian (÷)", sub: "Membagi sama rata", badge: "÷", bg: "var(--pink)", sh: "var(--pink-dark)", action: "state.learnOp='DIV';state.learnExIdx=0;state.lessonAnimPlayed=false;state.screen='LEARN';Sound.tap();render()" },
+          { title: "Latihan Soal", sub: "Kuis interaktif berpoin", badge: "📝", bg: "var(--yellow)", sh: "var(--yellow-dark)", text: "var(--navy)", action: "Sound.tap();openPracticeSetup()" },
+          { title: "Permainan", sub: "Balon & kartu seru", badge: "🎮", bg: "var(--teal)", sh: "var(--teal-dark)", action: "state.game={mode:'LOBBY',diffKey:'EASY'};state.screen='GAMES';Sound.tap();render()" },
+          { title: "Prestasi Saya", sub: "Bintang & piala saya", badge: "🏆", bg: "#F59E0B", sh: "#B45309", action: "state.screen='ACHIEVEMENTS';Sound.tap();render()" }
+        ];
+        root.innerHTML = `
+          ${headerHtml("Pintar Berhitung", "Sound.tap();state.screen='WELCOME';render()")}
+          <div class="container">
+            <div class="card mascot-banner" onclick="Sound.correct();state.greetingIdx=(state.greetingIdx+1)%4;render()">
+              <div style="background:#FFF9E6;border-radius:50%;padding:4px;">${owlSvg(64)}</div>
+              <div>
+                <div style="font-size:0.8rem;font-weight:800;color:var(--orange-dark);background:rgba(255,209,102,0.3);display:inline-block;padding:2px 10px;border-radius:999px;">Kiko Si Burung Hantu</div>
+                <div style="font-size:1.1rem;font-weight:800;margin-top:4px;">${greetings[state.greetingIdx]}</div>
+              </div>
+            </div>
+            <div class="menu-grid">
+              ${menus.map(m => `
+                <button class="menu-card" style="background:${m.bg};box-shadow:0 6px 0 ${m.sh};color:${m.text || '#fff'}" onclick="${m.action}">
+                  <div class="menu-badge">${m.badge}</div>
+                  <div>
+                    <div style="font-weight:900;font-size:1.05rem;">${m.title}</div>
+                    <div style="font-size:0.78rem;opacity:0.92;margin-top:2px;">${m.sub}</div>
+                  </div>
+                </button>`).join("")}
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn-3d btn-white" style="width:100%;" onclick="Sound.tap();state.screen='WELCOME';render()">← Kembali ke Halaman Mulai</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "HUB") {
+        root.innerHTML = `
+          ${headerHtml("Belajar Matematika", "Sound.tap();state.screen='HOME';render()")}
+          <div class="container two-col">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card">
+                <h2 style="margin:0 0 8px;">Pilih Tingkat Belajar</h2>
+                <p style="margin:0 0 12px;color:var(--muted);">Semua materi kelas 1–3 digabung bertahap dari Mudah ke Sulit.</p>
+                <div class="pill-row">
+                  ${Object.values(DIFFS).map(d => `
+                    <button class="btn-3d ${state.learnDiff === d.key ? "btn-purple" : "btn-white"}" style="padding:10px;" onclick="Sound.tap();state.learnDiff='${d.key}';render()">${d.label}</button>
+                  `).join("")}
+                </div>
+                <div style="margin-top:12px;background:#F3EEFF;padding:12px;border-radius:16px;font-weight:700;">
+                  ${DIFFS[state.learnDiff].desc}
+                </div>
+              </div>
+              <button class="btn-3d btn-yellow" style="width:100%;" onclick="Sound.tap();startPractice('MIX', state.learnDiff)">📝 Latihan Campuran (${DIFFS[state.learnDiff].label})</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              ${Object.values(OPS).map(op => `
+                <button class="btn-3d ${op.btn}" style="justify-content:space-between;padding:16px 20px;" onclick="Sound.tap();state.learnOp='${op.key}';state.learnExIdx=0;state.lessonAnimPlayed=false;state.screen='LEARN';render()">
+                  <span style="font-size:1.3rem;">${op.symbol} &nbsp; ${op.title}</span>
+                  <span>→</span>
+                </button>`).join("")}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "LEARN") {
+        const op = OPS[state.learnOp];
+        const list = EXAMPLES[state.learnOp][state.learnDiff];
+        const ex = list[state.learnExIdx] || list[0];
+        let visualHtml = "";
+        if (state.learnOp === "ADD" && ex.a <= 20) {
+          visualHtml = state.lessonAnimPlayed
+            ? `<div style="font-weight:800;color:var(--green-dark);width:100%;text-align:center;">Digabungkan menjadi ${ex.r} benda!</div>` + Array(ex.r).fill(`<span class="item-chip">${ex.icon}</span>`).join("")
+            : Array(ex.a).fill(`<span class="item-chip">${ex.icon}</span>`).join("") + `<span style="font-size:1.6rem;font-weight:900;margin:0 8px;">+</span>` + Array(ex.b).fill(`<span class="item-chip">${ex.icon}</span>`).join("");
+        } else if (state.learnOp === "SUB" && ex.a <= 20) {
+          visualHtml = Array.from({ length: ex.a }, (_, i) => {
+            const crossed = state.lessonAnimPlayed && i >= (ex.a - ex.b);
+            return `<span class="item-chip ${crossed ? "item-crossed" : ""}">${ex.icon}</span>`;
+          }).join("");
+        } else if (state.learnOp === "MUL" && ex.a <= 6 && ex.b <= 7) {
+          visualHtml = Array.from({ length: ex.a }, (_, g) =>
+            `<div style="background:#E0F2FE;padding:8px 10px;border-radius:14px;"><b>Klp ${g+1}:</b> ${Array(ex.b).fill(ex.icon).join("")}</div>`
+          ).join("");
+        } else if (state.learnOp === "DIV" && ex.a <= 30) {
+          const perKid = Math.floor(ex.a / ex.b);
+          visualHtml = Array.from({ length: ex.b }, (_, k) =>
+            `<div style="background:#FCE7F3;padding:8px 10px;border-radius:14px;text-align:center;">👦 Anak ${k+1}<br>${Array(perKid).fill(ex.icon).join("")} (${perKid})</div>`
+          ).join("");
+        } else {
+          visualHtml = `<div style="font-weight:800;font-size:1.15rem;color:var(--navy);">Gunakan cara susun ke bawah: ${ex.expr}</div>`;
+        }
+
+        root.innerHTML = `
+          ${headerHtml(op.title, "Sound.tap();state.screen='HOME';render()")}
+          <div class="container two-col">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="pill-row">
+                ${Object.values(DIFFS).map(d => `
+                  <button class="btn-3d ${state.learnDiff === d.key ? op.btn : "btn-white"}" style="padding:10px;" onclick="Sound.tap();state.learnDiff='${d.key}';state.learnExIdx=0;state.lessonAnimPlayed=false;render()">${d.label}</button>
+                `).join("")}
+              </div>
+              <div style="display:flex;gap:10px;">
+                ${list.map((item, i) => `
+                  <button class="btn-3d ${state.learnExIdx === i ? op.btn : "btn-white"}" style="flex:1;padding:10px;font-size:0.95rem;" onclick="Sound.tap();state.learnExIdx=${i};state.lessonAnimPlayed=false;render()">Contoh ${i+1}: ${item.expr}</button>
+                `).join("")}
+              </div>
+              <div class="card" style="border-color:${op.color};text-align:center;">
+                <div style="display:inline-block;padding:8px 22px;border-radius:18px;background:#F1F5F9;font-size:2rem;font-weight:900;color:${op.color};margin-bottom:12px;">${ex.expr}</div>
+                <div class="visual-stage">${visualHtml}</div>
+                <div style="margin-top:12px;">
+                  <button class="btn-3d ${op.btn}" onclick="Sound.tap();state.lessonAnimPlayed=!state.lessonAnimPlayed;render()">▶ ${state.lessonAnimPlayed ? "Putar Ulang" : "Lihat Animasi Benda!"}</button>
+                </div>
+                <ul style="text-align:left;margin:14px 0 0;padding-left:20px;line-height:1.6;">
+                  ${ex.steps.map(s => `<li><b>${s}</b></li>`).join("")}
+                </ul>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card" style="border-color:${op.color};">
+                <h3 style="margin:0 0 6px;color:${op.color}">Penjelasan Tingkat ${DIFFS[state.learnDiff].label}</h3>
+                <p style="margin:0;">${DIFFS[state.learnDiff].desc}</p>
+              </div>
+              <button class="btn-3d btn-yellow" style="width:100%;padding:18px;" onclick="Sound.tap();startPractice(state.learnOp, state.learnDiff)">
+                📝 Mulai Latihan ${op.title} (${DIFFS[state.learnDiff].label})
+              </button>
+              <button class="btn-3d btn-white" style="width:100%;" onclick="Sound.tap();state.screen='HUB';render()">📚 Lihat Semua Materi</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "PRACTICE") {
+        const p = state.practice;
+        if (p.setup) {
+          root.innerHTML = `
+            ${headerHtml("Latihan Soal", "Sound.tap();state.screen='HOME';render()")}
+            <div class="container two-col">
+              <div class="card">
+                <h2 style="margin:0 0 12px;">1. Pilih Jenis Soal</h2>
+                <div class="options-grid" style="margin-bottom:12px;">
+                  ${Object.values(OPS).map(op => `
+                    <button class="btn-3d ${p.opKey === op.key ? op.btn : "btn-white"}" onclick="Sound.tap();state.practice.opKey='${op.key}';render()">${op.title}</button>
+                  `).join("")}
+                </div>
+                <button class="btn-3d ${p.opKey === "MIX" ? "btn-purple" : "btn-white"}" style="width:100%;" onclick="Sound.tap();state.practice.opKey='MIX';render()">Campuran (+ - × ÷)</button>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <div class="card">
+                  <h2 style="margin:0 0 12px;">2. Pilih Tingkat Kesulitan</h2>
+                  <div class="pill-row">
+                    ${Object.values(DIFFS).map(d => `
+                      <button class="btn-3d ${p.diffKey === d.key ? "btn-blue" : "btn-white"}" onclick="Sound.tap();state.practice.diffKey='${d.key}';render()">${d.label}</button>
+                    `).join("")}
+                  </div>
+                  <p style="margin:10px 0 0;color:var(--muted);">${DIFFS[p.diffKey].desc}</p>
+                </div>
+                <button class="btn-3d btn-green" style="width:100%;padding:18px;font-size:1.2rem;" onclick="Sound.tap();startPractice(state.practice.opKey, state.practice.diffKey)">▶ MULAI LATIHAN (8 SOAL)</button>
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (p.done) {
+          root.innerHTML = `
+            ${headerHtml("Hasil Latihan", "Sound.tap();state.screen='HOME';render()")}
+            <div class="container" style="max-width:620px;">
+              <div class="card" style="text-align:center;border-color:var(--yellow);">
+                <div>${owlSvg(100)}</div>
+                <h2 style="margin:8px 0;">${p.stars >= 2 ? "Luar Biasa!" : "Bagus! Terus Berlatih!"}</h2>
+                <div style="font-size:2.4rem;margin:6px 0;">${"⭐".repeat(p.stars)}${"☆".repeat(3 - p.stars)}</div>
+                <div style="background:rgba(255,209,102,0.25);padding:16px;border-radius:20px;margin:14px 0;">
+                  <div style="font-size:2.2rem;font-weight:900;color:var(--orange-dark);">${p.score} Poin</div>
+                  <div style="font-weight:700;">Benar ${p.correct} dari ${p.qs.length} soal • +${p.stars} Bintang</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  <button class="btn-3d btn-green" onclick="Sound.tap();startPractice(state.practice.opKey, state.practice.diffKey)">🔄 Ulangi Latihan</button>
+                  <button class="btn-3d btn-blue" onclick="Sound.tap();state.screen='HOME';render()">🏠 Kembali ke Beranda</button>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+
+        const q = p.qs[p.idx];
+        const op = OPS[q.opKey];
+        const btnClasses = ["btn-blue", "btn-orange", "btn-purple", "btn-pink"];
+        root.innerHTML = `
+          ${headerHtml("Latihan Soal", "Sound.tap();state.screen='HOME';render()")}
+          <div class="container two-col">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;font-weight:800;">
+                <span>Soal ${p.idx + 1} dari ${p.qs.length}</span>
+                <span style="background:rgba(255,209,102,0.4);padding:4px 12px;border-radius:999px;">Poin: ${p.score}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${((p.idx + 1) / p.qs.length) * 100}%"></div></div>
+              <div class="card" style="border-color:${op.color};text-align:center;">
+                <div style="font-weight:800;color:${op.color};margin-bottom:8px;">${op.title} • ${DIFFS[q.diffKey].label}</div>
+                ${q.story ? `<div style="background:rgba(255,209,102,0.25);padding:12px;border-radius:16px;margin-bottom:10px;text-align:left;font-weight:700;">${q.story}</div>` : ""}
+                <div style="font-size:2.4rem;font-weight:900;margin:10px 0;">${q.q}</div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="options-grid">
+                ${q.options.map((opt, i) => `
+                  <button class="btn-3d ${btnClasses[i % 4]}" style="font-size:1.7rem;padding:20px;" ${p.ok === true ? "disabled" : ""} onclick="submitPractice(${opt})">${opt}</button>
+                `).join("")}
+              </div>
+              ${p.ok !== null ? `
+                <div class="card" style="border-color:${p.ok ? "var(--correct)" : "var(--wrong)"};background:${p.ok ? "rgba(46,204,113,0.12)" : "rgba(239,68,68,0.1)"}">
+                  <div style="font-size:1.2rem;font-weight:900;color:${p.ok ? "var(--green-dark)" : "var(--wrong)"}">
+                    ${p.ok ? "🎉 Hebat! Jawaban Kamu Benar!" : "💡 Ayo Coba Lagi!"}
+                  </div>
+                  <p style="margin:6px 0 12px;font-weight:700;">${q.exp}</p>
+                  ${p.ok
+                    ? `<button class="btn-3d btn-green" style="width:100%;" onclick="nextPractice()">${p.idx + 1 >= p.qs.length ? "Lihat Skor Akhir →" : "Soal Berikutnya →"}</button>`
+                    : `<div style="display:flex;gap:10px;"><button class="btn-3d btn-orange" style="flex:1;" onclick="state.practice.ok=null;render()">Coba Lagi</button><button class="btn-3d btn-blue" style="flex:1;" onclick="nextPractice()">Lanjut</button></div>`}
+                </div>` : ""}
+            </div>
+          </div>`;
+        return;
+      }
+
+      if (state.screen === "GAMES") {
+        const g = state.game;
+        if (g.mode === "LOBBY") {
+          root.innerHTML = `
+            ${headerHtml("Permainan Matematika", "Sound.tap();state.screen='HOME';render()")}
+            <div class="container" style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <h2 style="margin:0 0 10px;">Pilih Tingkat Tantangan</h2>
+                <div class="pill-row">
+                  ${Object.values(DIFFS).map(d => `
+                    <button class="btn-3d ${g.diffKey === d.key ? "btn-blue" : "btn-white"}" onclick="Sound.tap();state.game.diffKey='${d.key}';render()">${d.label}</button>
+                  `).join("")}
+                </div>
+              </div>
+              <div class="two-col">
+                <div class="card" style="border-color:var(--sky);">
+                  <h2 style="margin:0 0 6px;color:var(--sky-dark);">🎈 Tangkap Balon Angka</h2>
+                  <p style="color:var(--muted);">Ketuk balon terbang sesuai jawaban soal sebelum waktu habis! (Rekor: ${state.stats.bestBalloon})</p>
+                  <button class="btn-3d btn-blue" style="width:100%;" onclick="Sound.tap();startBalloonGame(state.game.diffKey)">▶ MAIN SEKARANG</button>
+                </div>
+                <div class="card" style="border-color:var(--pink);">
+                  <h2 style="margin:0 0 6px;color:var(--pink-dark);">🃏 Pasangkan Kartu Hitung</h2>
+                  <p style="color:var(--muted);">Cocokkan kartu soal dengan kartu jawaban yang tepat! (Rekor: ${state.stats.bestMatch})</p>
+                  <button class="btn-3d btn-pink" style="width:100%;" onclick="Sound.tap();startMatchGame(state.game.diffKey)">▶ MAIN SEKARANG</button>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (g.mode === "BALLOON") {
+          if (g.over) {
+            root.innerHTML = `
+              ${headerHtml("Tangkap Balon", "Sound.tap();state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()")}
+              <div class="container" style="max-width:560px;">
+                <div class="card" style="text-align:center;border-color:var(--yellow);">
+                  <h2>Permainan Balon Selesai!</h2>
+                  <div style="font-size:2.2rem;">${"⭐".repeat(g.stars)}${"☆".repeat(3 - g.stars)}</div>
+                  <div style="font-size:2.2rem;font-weight:900;color:var(--orange-dark);margin:10px 0;">${g.score} Poin</div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <button class="btn-3d btn-green" onclick="startBalloonGame(state.game.diffKey)">🔄 Main Lagi</button>
+                    <button class="btn-3d btn-blue" onclick="state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()">🎮 Pilih Permainan Lain</button>
+                    <button class="btn-3d btn-purple" onclick="state.screen='HOME';render()">🏠 Kembali ke Beranda</button>
+                  </div>
+                </div>
+              </div>`;
+            return;
+          }
+          root.innerHTML = `
+            ${headerHtml("Tangkap Balon", "stopBalloonLoop();Sound.tap();state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()")}
+            <div class="container two-col">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+                  <span>⏱ <b id="balloon-time">${g.time}d</b></span>
+                  <span>${"❤️".repeat(g.lives)}${"🤍".repeat(3 - g.lives)}</span>
+                  <span style="background:rgba(255,209,102,0.4);padding:4px 12px;border-radius:999px;font-weight:800;">Skor: ${g.score}</span>
+                </div>
+                <div class="card" style="text-align:center;border-color:var(--orange);">
+                  <div style="font-size:2.3rem;font-weight:900;">${g.q.q}</div>
+                  <div style="color:var(--muted);font-weight:700;margin-top:6px;">${g.feedback}</div>
+                </div>
+              </div>
+              <div id="balloon-sky" class="balloon-sky">
+                ${g.balloons.map((b, i) => `
+                  <div id="bal-${i}" class="balloon" style="left:${b.x}%;top:${b.y}%;background:${b.color};" onclick="popBalloon(${i})">${b.v}</div>
+                `).join("")}
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (g.mode === "MATCH") {
+          if (g.over) {
+            root.innerHTML = `
+              ${headerHtml("Pasangkan Kartu", "Sound.tap();state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()")}
+              <div class="container" style="max-width:560px;">
+                <div class="card" style="text-align:center;border-color:var(--yellow);">
+                  <h2>Semua Kartu Cocok!</h2>
+                  <div style="font-size:2.2rem;">${"⭐".repeat(g.stars)}${"☆".repeat(3 - g.stars)}</div>
+                  <div style="font-size:2.2rem;font-weight:900;color:var(--orange-dark);margin:10px 0;">${g.score} Poin</div>
+                  <div style="display:flex;flex-direction:column;gap:10px;">
+                    <button class="btn-3d btn-green" onclick="startMatchGame(state.game.diffKey)">🔄 Main Lagi</button>
+                    <button class="btn-3d btn-blue" onclick="state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()">🎮 Pilih Permainan Lain</button>
+                    <button class="btn-3d btn-purple" onclick="state.screen='HOME';render()">🏠 Kembali ke Beranda</button>
+                  </div>
+                </div>
+              </div>`;
+            return;
+          }
+          root.innerHTML = `
+            ${headerHtml("Pasangkan Kartu", "Sound.tap();state.game={mode:'LOBBY',diffKey:state.game.diffKey};render()")}
+            <div class="container">
+              <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;">
+                <span>Ronde ${g.round} / 3</span>
+                <span>${g.status}</span>
+                <span style="background:rgba(255,209,102,0.4);padding:4px 12px;border-radius:999px;">Skor: ${g.score}</span>
+              </div>
+              <div class="two-col">
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  ${g.pairs.map(p => {
+                    const matched = g.matched.includes(p.id);
+                    const sel = g.selExpr === p.id;
+                    return `<button class="btn-3d ${matched ? "btn-green" : sel ? "btn-blue" : "btn-white"}" ${matched ? "disabled" : ""} onclick="pickMatch('expr', ${p.id})">${p.expr}</button>`;
+                  }).join("")}
+                </div>
+                <div style="display:flex;flex-direction:column;gap:10px;">
+                  ${g.shuffledAns.map(a => {
+                    const matched = g.matched.includes(a.id);
+                    const sel = g.selAns === a.id;
+                    return `<button class="btn-3d ${matched ? "btn-green" : sel ? "btn-pink" : "btn-yellow"}" ${matched ? "disabled" : ""} onclick="pickMatch('ans', ${a.id})">${a.ans}</button>`;
+                  }).join("")}
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+      }
+
+      if (state.screen === "ACHIEVEMENTS") {
+        const s = state.stats;
+        const rank = s.stars >= 40 ? "Profesor Matematika Cilik" : s.stars >= 25 ? "Juara Berhitung Hebat" : s.stars >= 12 ? "Jagoan Angka" : s.stars >= 5 ? "Sahabat Berhitung" : "Penjelajah Angka Baru";
+        root.innerHTML = `
+          ${headerHtml("Prestasi Saya", "Sound.tap();state.screen='HOME';render()")}
+          <div class="container two-col">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div class="card" style="border-color:var(--yellow);">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  ${owlSvg(64)}
+                  <div>
+                    <div style="font-size:0.85rem;color:var(--muted);font-weight:700;">Gelar Saat Ini</div>
+                    <div style="font-size:1.3rem;font-weight:900;color:var(--orange-dark);">${rank}</div>
+                  </div>
+                </div>
+                <div class="pill-row" style="margin-top:14px;">
+                  <div style="background:#FEF3C7;padding:10px;border-radius:16px;text-align:center;"><div style="font-size:1.5rem;font-weight:900;">${s.stars}</div><small>Bintang</small></div>
+                  <div style="background:#E0F2FE;padding:10px;border-radius:16px;text-align:center;"><div style="font-size:1.5rem;font-weight:900;">${s.points}</div><small>Total Poin</small></div>
+                  <div style="background:#DCFCE7;padding:10px;border-radius:16px;text-align:center;"><div style="font-size:1.5rem;font-weight:900;">${s.sessions}</div><small>Sesi</small></div>
+                </div>
+              </div>
+              <div class="card">
+                <h3 style="margin:0 0 10px;">Kemampuan Berhitung</h3>
+                <div>Penjumlahan (+): <b>${s.addOk} benar</b></div>
+                <div>Pengurangan (-): <b>${s.subOk} benar</b></div>
+                <div>Perkalian (×): <b>${s.mulOk} benar</b></div>
+                <div>Pembagian (÷): <b>${s.divOk} benar</b></div>
+              </div>
+            </div>
+            <div class="card">
+              <h3 style="margin:0 0 10px;">Catatan Latihan & Permainan</h3>
+              ${s.history.length === 0
+                ? `<p style="color:var(--muted);">Belum ada riwayat latihan. Ayo mulai bermain dan kumpulkan bintang!</p>`
+                : s.history.map(h => `
+                  <div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #E2E8F0;">
+                    <div><b>${h.mode}</b>: ${h.label}</div>
+                    <div style="font-weight:800;color:var(--green-dark);">+${h.score} Poin (⭐${h.stars})</div>
+                  </div>`).join("")}
+            </div>
+          </div>`;
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
